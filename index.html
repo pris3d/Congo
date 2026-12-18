@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Super Nintendo NFC</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      /* Permite presionar varias teclas a la vez sin zoom ni scroll en iOS y Android */
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background-color: #000000;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    /* Pantalla de inicio centrada con estética clásica de SNES */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle, #c8c6cc 0%, #8e8b99 100%);
+      color: #2b2936;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 20px;
+      text-align: center;
+      border: 8px solid #6b6878;
+    }
+
+    .snes-box {
+      background-color: #4f43ae; /* Morado clásico SNES */
+      border: 4px solid #332a78;
+      border-radius: 14px;
+      padding: 22px 28px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      max-width: 340px;
+      width: 100%;
+    }
+
+    .snes-box h1 {
+      font-size: 22px;
+      color: #ffffff;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+      font-weight: 900;
+    }
+
+    .snes-box p {
+      font-size: 13px;
+      color: #d8d4f2;
+      font-weight: bold;
+    }
+
+    #btn-start {
+      padding: 18px 42px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      background-color: #4f43ae;
+      color: #ffffff;
+      border: 4px solid #2b2369;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #241d59, 0 10px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    #btn-start:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #241d59, 0 4px 10px rgba(0, 0, 0, 0.35);
+      background-color: #3d338a;
+    }
+
+    #game-wrapper {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla de inicio obligatoria para desbloquear audio en iPhone -->
+  <div id="start-screen">
+    <div class="snes-box">
+      <h1>SUPER NINTENDO</h1>
+      <p>ENTERTAINMENT SYSTEM • NFC</p>
+    </div>
+    <button id="btn-start">START GAME</button>
+  </div>
+
+  <!-- Contenedor donde se carga el emulador -->
+  <div id="game-wrapper">
+    <div id="game"></div>
+  </div>
+
+  <script>
+    // Evita el gesto de pellizcar para hacer zoom en iOS Safari al usar dos dedos
+    document.addEventListener('gesturestart', function (e) {
+      e.preventDefault();
+    });
+
+    document.getElementById('btn-start').addEventListener('click', function () {
+      // 1. Oculta la pantalla inicial
+      document.getElementById('start-screen').style.display = 'none';
+
+      // 2. Desbloquea el audio en Safari (iOS)
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        }
+      } catch (e) {}
+
+      // 3. Configura el emulador (EmulatorJS) para Super Nintendo
+      window.EJS_player = '#game';
+      window.EJS_core = 'snes';
+
+      // RUTA EN LA RAÍZ: Cambia 'juego.sfc' por el nombre EXACTO de tu ROM (.sfc o .smc)
+      window.EJS_gameUrl = 'Congo.sfc';
+
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_startOnLoaded = true;
+      window.EJS_language = 'es-ES';
+      window.EJS_Buttons = {
+        playPause: true,
+        restart: true,
+        mute: true,
+        settings: false,
+        fullscreen: false,
+        saveState: true,
+        loadState: true,
+        screenRecord: false,
+        gamepad: true,
+        cheat: false,
+        volume: true,
+        quickSave: false,
+        quickLoad: false,
+        screenshot: false,
+        cacheManager: false
+      };
+
+      // 4. Carga el motor del emulador
+      const script = document.createElement('script');
+      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(script);
+    });
+  </script>
+
+</body>
+</html>
